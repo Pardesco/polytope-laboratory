@@ -257,7 +257,8 @@ test('installer and unchanged portable configurations pass the installed electro
   assert.match(pkg.scripts['package:installer'], /--config desktop\/installer-config.cjs --win nsis --x64/);
   const icon = fs.readFileSync(path.join(__dirname, '..', installer.win.icon));
   assert.equal(icon.readUInt16LE(2), 1);
-  assert.equal(icon.readUInt16LE(4), 6);
+  const iconSizes = Array.from({ length: icon.readUInt16LE(4) }, (_, i) => icon[6 + 16 * i] || 256);
+  assert.deepEqual(iconSizes, [16, 24, 32, 48, 64, 128, 256]);
   const include = fs.readFileSync(path.join(__dirname, '..', installer.nsis.include), 'utf8');
   assert.match(include, /Create a desktop shortcut/);
   assert.match(include, /NSD_GetState/);

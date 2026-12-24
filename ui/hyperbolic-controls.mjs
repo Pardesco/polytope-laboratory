@@ -1,6 +1,7 @@
 import { NumericEntry } from './numeric-entry.mjs';
 import * as THREE from 'three';
 import { geodesicPoint, transform } from './hyperbolic-math.mjs';
+import { TUBE_RADIUS, tubeGeometry, tubeMaterial } from './hyperbolic-tubes.mjs';
 
 export const patchLimits = (source) => ({ radius: 2, depth: source?.pqr?.join('') === '435' ? 5 : 3 });
 export function patchSettings(source, value = {}) {
@@ -33,6 +34,13 @@ export function coverageText(coverage, paused = false, quality) {
       ? `${complete ? 'Complete' : 'Incomplete'} observer ball R=${coverage.radius} (at generation pose)`
       : `${complete ? 'Complete' : 'Incomplete'} adjacency layers ${coverage?.completedLayers?.join(', ') ?? 'not reported'}`;
   return `${paused ? 'Finite patch; generation paused' : !complete || quality?.capped ? 'Finite patch; generation limited' : 'Finite patch'}. ${extent}${stop}${quality?.capped ? ' · display capped: ' + quality.reasons.join(', ') : ''}.`;
+}
+// The picture's caption: plain words when the patch is whole, the full coverage report when it is not.
+export function captionCoverage(coverage, paused = false, quality) {
+  if (!coverage?.complete || paused || quality?.capped) return coverageText(coverage, paused, quality);
+  return coverage.mode === 'radius'
+    ? `A finite patch: every cell within ${coverage.radius} units of its center.`
+    : `A finite patch: the first ${coverage.completedLayers?.length ?? ''} layers of cells.`;
 }
 const names = {
   '5,3': 'Dodecahedron',
@@ -161,9 +169,12 @@ export class HyperbolicControls {
       number: (text, { signal }) => c.number(text, { signal }),
       isExporting: () => c.animation.exporting || c.tourExporting || owner.capturing,
     });
-    c.$('hyperbolic-patch-apply').onclick = c.guard(() => this.apply());
+    c.$('hyperbolic-patch-apply').onclick = c.guard(() => (this.applying = this.apply()));
     c.$('hyperbolic-pause').onchange = c.guard(async () => {
       const paused = c.$('hyperbolic-pause').checked;
+      // Changing the view while Apply reads the numbers would make it drop the edit. Apply redraws this
+      // checkbox when it finishes, so the choice is read first.
+      await this.applying?.catch(() => {});
       owner.persist({ hyperbolicPatch: { ...owner.patchOptions(), paused } });
       if (paused) {
         owner.controller?.abort();
@@ -232,16 +243,17 @@ export class HyperbolicControls {
           ...geodesicPoint(points[a], points[b], k / 24),
           ...geodesicPoint(points[a], points[b], (k + 1) / 24)
         );
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('hyperboloid', new THREE.Float32BufferAttribute(samples, 4));
-    const colors = new Float32Array((samples.length / 4) * 3);
+    const count = samples.length / 4,
+      colors = new Float32Array(count * 3);
     for (let i = 0; i < colors.length; i += 3) colors.set([1, 0.76, 0.28], i);
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    geometry.setIndex(Array.from({ length: samples.length / 4 }, (_, i) => i));
-    const material = viewer.material.clone();
-    material.uniforms = viewer.material.uniforms;
-    material.depthTest = false;
-    this.highlighted = new THREE.LineSegments(geometry, material);
+    const geometry = tubeGeometry(
+      samples,
+      Array.from({ length: count }, (_, i) => i),
+      colors
+    );
+    const { tubeRadius, depthTint, ...shared } = viewer.material.uniforms;
+    const material = tubeMaterial({ depthTest: false, radius: TUBE_RADIUS * 1.3 }, shared);
+    this.highlighted = new THREE.Mesh(geometry, material);
     this.highlighted.frustumCulled = false;
     this.highlighted.renderOrder = 2;
     viewer.scene.add(this.highlighted);

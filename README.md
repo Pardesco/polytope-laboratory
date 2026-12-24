@@ -4,9 +4,9 @@ A free, open-source desktop app for exploring and constructing 3D and 4D polytop
 
 **This is an early community preview, not yet a direct Stella4D competitor.** Stella4D is the reference for the long-term feature scope. The current priority is depth and correctness on the existing tools, checked against published sources.
 
-[Download the Windows x64 preview](https://github.com/Pardesco/polytope-laboratory/releases/download/v0.28.0/Polytope.Laboratory.0.28.0.preview.exe) | [Release notes](docs/RELEASE_0.28.0_PREVIEW.md) | [Report an issue](https://github.com/Pardesco/polytope-laboratory/issues)
+[Download the Windows x64 preview](https://github.com/Pardesco/polytope-laboratory/releases/download/v0.29.0/Polytope.Laboratory.0.29.0.preview.exe) | [Release notes](docs/RELEASE_0.29.0_PREVIEW.md) | [Report an issue](https://github.com/Pardesco/polytope-laboratory/issues)
 
-The current preview is **0.28.0**. Run the downloaded executable; a separate Python installation is not required. [Matching source ZIP](https://github.com/Pardesco/polytope-laboratory/releases/download/v0.28.0/Polytope.Laboratory.0.28.0.source.zip).
+The current preview is **0.29.0**. Run the downloaded executable; a separate Python installation is not required. [Matching source ZIP](https://github.com/Pardesco/polytope-laboratory/releases/download/v0.29.0/Polytope.Laboratory.0.29.0.source.zip).
 
 ## What it's for
 
@@ -21,16 +21,16 @@ How it differs from Stella4D: Stella4D is a mature, closed-source, paid program 
 
 **Why Electron:** the viewer is a WebGL (three.js) renderer and the geometry runs in a Python engine; Electron lets one codebase ship both offline with a bundled engine, at the cost of a larger download.
 
-## New in 0.28.0
+## New in 0.29.0
 
-Full notes: [0.28.0 release notes](docs/RELEASE_0.28.0_PREVIEW.md).
+Full notes: [0.29.0 release notes](docs/RELEASE_0.29.0_PREVIEW.md).
 
-- **Simpler screen:** an essentials-only toolbar, a visual library with collections and thumbnails, and **⋯ → Show expert tools** for the full technical controls.
-- **Build from symmetry:** ring the nodes of a Coxeter–Dynkin diagram (A3–H4) to make uniform polyhedra and polychora with a live preview.
-- **Direct 4D turning** with Shift-drag, a six-chapter **Learn 4D** lesson, export by goal, and a docked Timeline for animation and tours.
-- **More constructions:** Goursat star polychora, Schwarz-triangle Wythoff forms, generated uniform duals, faceting, stellation by arbitrary planes, filled sections of star cells, Waterman 4D, and 120-cell/600-cell dual morphs.
-- **Checked catalog:** the 870 default models were compared with Klitzing's tables, Bowers' lists and the Miratope library: 508 agree on every check made, 356 have no outside data, and the 6 differences are explained in the [verification report](docs/VERIFICATION_REPORT.md). 908 unverified computer-found 4D candidates are now behind a **Discovery candidates (unverified)** filter.
+- **Hyperbolic space:** the four compact regular honeycombs and a closed eight-dodecahedron space, in the Poincaré ball or Klein model, with a fly-through.
+- **Cross-sections** update while you drag, and **paper nets** of all 18 Platonic and Archimedean solids have no overlapping faces or tabs.
+- **Build from symmetry** has larger controls, and replacing a model can be undone.
 - **What's still partial:** 39 of 73 tracked requirements; see the [gap audit](docs/GAP_AUDIT_2026-11-10.md).
+
+Earlier: [0.28.0 release notes](docs/RELEASE_0.28.0_PREVIEW.md).
 
 ## Try it
 
@@ -50,7 +50,7 @@ Click **Guide** or press **F1** for the bundled searchable help. For worked exam
 - **Paper models:** editable nets, folding previews, glue tabs, page layouts and SVG/PDF output.
 - **Projects and animation:** saved construction history, notes, labels, face images, keyframes and PNG/WebM export.
 
-Support depends on the model and operation. A tool being present does not mean it works on every convex, nonconvex, star or singular input. See the [0.28.0 release notes](docs/RELEASE_0.28.0_PREVIEW.md) for current limitations and the [technical feature notes](docs/RELEASE_0.26_DEVELOPMENT.md) for details.
+Support depends on the model and operation. A tool being present does not mean it works on every convex, nonconvex, star or singular input. See the [0.29.0 release notes](docs/RELEASE_0.29.0_PREVIEW.md) for current limitations and the [technical feature notes](docs/RELEASE_0.26_DEVELOPMENT.md) for details.
 
 ## Current limitations
 

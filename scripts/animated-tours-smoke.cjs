@@ -449,11 +449,19 @@ async function main() {
     assert.match(await page.locator('#tour-position').textContent(), /0\.875 \/ 1\.000 s/);
     await image('loop-last-transition');
     await page.locator('#tour-play').click();
-    await page.waitForFunction(
-      () =>
-        document.getElementById('tour-play').textContent === 'Pause' &&
-        Number(document.getElementById('tour-scrub').value) < 0.5
-    );
+    // A hidden window draws once per second and this loop lasts one second, so its own frames always land on
+    // the same position. Screenshots force extra frames at uneven times.
+    const wrapDeadline = Date.now() + 45000;
+    for (let i = 0; ; i++) {
+      const state = await page.evaluate(() => ({
+        label: document.getElementById('tour-play').textContent,
+        position: Number(document.getElementById('tour-scrub').value),
+      }));
+      if (state.label === 'Pause' && state.position < 0.5) break;
+      if (Date.now() > wrapDeadline) throw Error('The playing loop never wrapped: ' + JSON.stringify(state));
+      await page.screenshot();
+      await page.waitForTimeout(90 + 37 * (i % 5));
+    }
     await page.locator('#tour-play').click();
     await done();
     await page.locator('#tour-loop').uncheck();

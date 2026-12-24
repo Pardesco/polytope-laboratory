@@ -87,6 +87,12 @@ body[data-document-kind='hyperbolic-space'] #base-canvas {
   cursor: pointer;
 }
 body[data-document-kind='hyperbolic-space'] #view-diagnostic {
+  right: auto;
+  max-width: min(68ch, calc(100% - 22px));
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgb(9 15 28 / 82%);
+  color: #c3cbd6;
   white-space: normal;
   line-height: 1.45;
 }

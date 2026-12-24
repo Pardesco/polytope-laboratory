@@ -41,6 +41,7 @@ test(
         window.polytope = {
           engine: async (r, id) => {
             window.requests.push({ op: r.op, params: r.params });
+            if (window.slowEntry && r.op.startsWith('expression')) await new Promise((done) => setTimeout(done, 400));
             return window.nativeEngine({ ...r, id });
           },
           cancel: async (id) => window.nativeCancel(id),
@@ -128,6 +129,8 @@ test(
         const before = await page.evaluate(() => window.requests.filter((r) => r.op === 'hyperbolic-patch').length);
         await page.locator('#hyperbolic-radius').fill('1');
         await page.locator('#hyperbolic-patch-mode').selectOption('radius');
+        // Resume while Apply is still reading the numbers: the edit must survive.
+        await page.evaluate(() => (window.slowEntry = true));
         await page.locator('#hyperbolic-patch-apply').click();
         assert.equal(
           await page.evaluate(() => window.requests.filter((r) => r.op === 'hyperbolic-patch').length),
@@ -137,6 +140,7 @@ test(
         await page.waitForFunction(() =>
           document.getElementById('hyperbolic-coverage')?.textContent.includes('Complete observer ball R=1')
         );
+        await page.evaluate(() => (window.slowEntry = false));
         await page.locator('#hyperbolic-patch-controls summary').click();
         if ((await page.locator('#toggle-inspector').getAttribute('aria-pressed')) !== 'true')
           await page.locator('#toggle-inspector').click();

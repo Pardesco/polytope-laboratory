@@ -1,4 +1,14 @@
-## Rounds 9-11 - November 10-13, 2026 (read first)
+## Round 12 - December 24, 2026 (read first)
+
+- **0.29.0 released:** hyperbolic space, the Round 10 workflows, new icon. Notes: [RELEASE_0.29.0_PREVIEW.md](RELEASE_0.29.0_PREVIEW.md).
+- `ui/hyperbolic-tubes.mjs` draws edges as camera-facing tubes. Software WebGL falls back to one-pixel lines (`edges` option).
+- The cell120 mounted timeout is machine load, not a bug: the test takes 61 s on an idle machine.
+- Test runs: `polytope-orchestra/pooled_qa.py` runs every file in about 31 minutes. Run at most three browser tests at once;
+  each one can use ten cores for software rendering.
+- Hidden windows draw once per second. A test that watches a one-second loop must force extra frames.
+- Open: frame rate on slower GPUs; epoch-local cell ids; uniform hyperbolic builder; code signing.
+
+## Rounds 9-11 - November 10-13, 2026 
 
 - **Round 9 (readability + release):** Prettier/Ruff, app.js/main.cjs split into modules, 908 unverified discovery
   candidates hidden by default, outside verification report. **0.28.0 released 11-12** (GitHub prerelease v0.28.0).

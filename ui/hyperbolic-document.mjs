@@ -1,6 +1,7 @@
 import {
   HyperbolicControls,
   patchSettings,
+  captionCoverage,
   coverageText,
   diagnosticRows,
   residualRows,
@@ -595,7 +596,7 @@ export class HyperbolicDocument {
     this.ctx.$('view-diagnostic').textContent =
       'Cells have equal hyperbolic size; this view makes distant cells look smaller. ' +
       (small ? 'Colours identify the eight cells; repeated lifts show one closed space. ' : '') +
-      coverageText(this.latestCoverage, this.patchOptions().paused, this.quality) +
+      captionCoverage(this.latestCoverage, this.patchOptions().paused, this.quality) +
       (this.navigationDiagnostic ? ' ' + this.navigationDiagnostic : '');
     this.patchControls.sync();
   }

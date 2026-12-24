@@ -17,6 +17,15 @@ import {
   pointSegmentDistance,
   clipBallSegment,
 } from './hyperbolic-math.mjs';
+import {
+  BACKDROP,
+  boundaryRim,
+  isSoftwareRenderer,
+  lineMaterial,
+  tubeGeometry,
+  tubeMaterial,
+} from './hyperbolic-tubes.mjs';
+import { radialBackground } from './prism-background.mjs';
 import { HYPERBOLIC_LIMITS, validatePatchPage, runHyperbolicJob } from './hyperbolic-worker.mjs';
 
 export class HyperbolicNavigation {
@@ -68,28 +77,7 @@ vec3 projectHyperbolic(vec4 hyperboloid) {
   vec4 X = observerInverse * hyperboloid;
   return X.yzw / (X.x + (ballModel == 0 ? 1.0 : 0.0));
 }`;
-export const HYPERBOLIC_VERTEX_SHADER = `
-attribute vec4 hyperboloid;
-uniform mat4 observerInverse;
-uniform int ballModel;
-varying vec3 edgeColor;
-varying float distanceFade;
-${HYPERBOLIC_PROJECTION_GLSL}
-void main() {
-  vec3 ball = projectHyperbolic(hyperboloid);
-  float t = max(1.0, (observerInverse * hyperboloid).x);
-  float distance = log(t + sqrt(max(0.0, t * t - 1.0)));
-  distanceFade = exp(-0.22 * distance);
-  edgeColor = color;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(ball, 1.0);
-}`;
-export const HYPERBOLIC_FRAGMENT_SHADER = `
-varying vec3 edgeColor;
-varying float distanceFade;
-void main() {
-  gl_FragColor = vec4(edgeColor * distanceFade, 1.0);
-  #include <colorspace_fragment>
-}`;
+const OVERVIEW_POSITION = [1.52, 0.99, 2.28];
 
 export class HyperbolicViewer {
   constructor(canvas, options = {}) {
@@ -113,7 +101,7 @@ export class HyperbolicViewer {
     this.poseVersion = 0;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.002, 20);
-    this.camera.position.set(2, 1.3, 3);
+    this.camera.position.set(...OVERVIEW_POSITION);
     this.camera.lookAt(0, 0, 0);
     this.renderer = new THREE.WebGLRenderer({
       canvas: canvas.tagName === 'CANVAS' ? canvas : undefined,
@@ -128,6 +116,7 @@ export class HyperbolicViewer {
     this.canvas.tabIndex = 0;
     this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2));
     this.renderer.setClearColor(0x15191f, 1);
+    this.scene.background = radialBackground(BACKDROP);
     this.controls = new OrbitControls(this.camera, this.canvas);
     this.controls.enableDamping = false;
     this.controls.minDistance = 1.15;
@@ -138,28 +127,18 @@ export class HyperbolicViewer {
     this.geometry.setAttribute('hyperboloid', new THREE.BufferAttribute(new Float32Array(0), 4));
     this.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(0), 3));
     this.geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(0), 1));
-    this.material = new THREE.ShaderMaterial({
-      vertexColors: true,
-      uniforms: { observerInverse: { value: new THREE.Matrix4() }, ballModel: { value: 0 } },
-      vertexShader: HYPERBOLIC_VERTEX_SHADER,
-      fragmentShader: HYPERBOLIC_FRAGMENT_SHADER,
-    });
-    this.lines = new THREE.LineSegments(this.geometry, this.material);
-    this.lines.frustumCulled = false;
-    this.scene.add(this.lines);
-    this.boundary = new THREE.Group();
+    this.material = tubeMaterial();
+    // options.edges: 'tubes' or 'lines'; by default lines are used only when there is no GPU.
+    this.edgeStyle = options.edges ?? (isSoftwareRenderer(this.renderer.getContext()) ? 'lines' : 'tubes');
+    this.edges =
+      this.edgeStyle === 'tubes'
+        ? new THREE.Mesh(tubeGeometry([], [], []), this.material)
+        : new THREE.LineSegments(this.geometry, lineMaterial(this.material.uniforms));
+    this.edges.frustumCulled = false;
+    this.scene.add(this.edges);
+    this.boundary = boundaryRim();
+    this.boundary.renderOrder = 3;
     this.scene.add(this.boundary);
-    const boundaryMaterial = new THREE.LineBasicMaterial({ color: 0x657285, transparent: true, opacity: 0.4 });
-    for (let axis = 0; axis < 3; axis++) {
-      const points = Array.from({ length: 128 }, (_, i) => {
-        const angle = (i * Math.PI * 2) / 128,
-          p = [0, 0, 0];
-        p[(axis + 1) % 3] = Math.cos(angle);
-        p[(axis + 2) % 3] = Math.sin(angle);
-        return new THREE.Vector3(...p);
-      });
-      this.boundary.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points), boundaryMaterial));
-    }
     this.worker = options.workerFactory ? options.workerFactory() : createHyperbolicWorker();
     if (this.worker) {
       this.listen(this.worker, 'message', ({ data }) => this.receive(data));
@@ -521,7 +500,7 @@ export class HyperbolicViewer {
       if (home) {
         this.navigation.home();
         this.exitExplore();
-        this.camera.position.set(2, 1.3, 3);
+        this.camera.position.set(...OVERVIEW_POSITION);
         this.controls.target.set(0, 0, 0);
         this.overview = null;
         this.controls.update();
@@ -575,6 +554,7 @@ export class HyperbolicViewer {
     this.material.uniforms.observerInverse.value.fromArray(new Float32Array(inverse)).transpose();
     this.material.uniforms.ballModel.value = this.mode !== 'explore' && this.projectionModel === 'poincare' ? 0 : 1;
     this.poseDirty = false;
+    this.material.uniforms.fogDensity.value = this.mode === 'explore' ? 0.42 : 0.2;
     if (this.published) this.stats.poseUpdates++;
   }
   startProjection(job) {
@@ -623,6 +603,14 @@ export class HyperbolicViewer {
     }
     this.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     this.geometry.setDrawRange(0, result.indices.length);
+    if (this.edges) {
+      if (this.edgeStyle === 'tubes') {
+        this.edges.geometry.dispose();
+        this.edges.geometry = tubeGeometry(result.positions, result.indices, colors);
+      }
+      // Colour names the cell in a closed space; elsewhere it is free to show distance.
+      this.material.uniforms.depthTint.value = result.owners.some((owner) => owner.quotientState != null) ? 0 : 1;
+    }
     this.published = result;
     this.stats.preparations++;
     this.invalidate();
@@ -641,6 +629,8 @@ export class HyperbolicViewer {
     if (this.poseDirty) this.updateObserverUniform();
     const firstGeometry = this.published && !this.firstGeometryRendered;
     const startedAt = firstGeometry ? performance.now() : 0;
+    this.edges.visible = this.geometry.drawRange.count > 0;
+    this.material.uniforms.viewportHeight.value = this.renderer.domElement.height;
     this.renderer.render(this.scene, this.camera);
     this.stats.drawFrames++;
     if (firstGeometry) {
@@ -705,8 +695,11 @@ export class HyperbolicViewer {
     this.controls.dispose();
     this.geometry.dispose();
     this.material.dispose();
-    for (const line of this.boundary.children) line.geometry.dispose();
-    this.boundary.children[0]?.material.dispose();
+    this.edges.geometry.dispose();
+    this.edges.material.dispose();
+    this.boundary.geometry.dispose();
+    this.boundary.material.dispose();
+    this.scene.background?.dispose();
     this.renderer.dispose();
     if (this.ownsCanvas) this.canvas.remove();
     else if (this.previousTabIndex == null) this.canvas.removeAttribute('tabindex');

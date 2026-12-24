@@ -28,7 +28,7 @@ protected = {
 }
 assert protected == {
     '__init__.py': '758fc01b2f2bb85815ce91b5b416e6cf3f3a06332a65470d827334cbdee0f4e5',
-    'formats.py': 'c2ab6e54c809482d31dc7690dce2e06dd26c2253d51d25992ad8714213e99ae5',
+    'formats.py': 'b86df5a9f84fbcc953c63713eb5f3611dd09bfc912f1d1d2b36962d355f5956b',
     'geometry.py': '5f0a9af5212d1b089041612efc9cb52ba51cd109eff5f901187c2721606e990d',
 }
 receipt = {

@@ -9,8 +9,8 @@ The assisted installer defaults to the current user, creates a Start menu link,
 offers a **Create a desktop shortcut** checkbox, installs an uninstaller and
 preserves user data on uninstall. An upgrade skips the shortcut-choice page and
 uses electron-builder's existing shortcut preservation. The app, installer and
-uninstaller use the included six-size tesseract icon; `scripts/create-desktop-icon.py`
-rebuilds it using the Python standard library. Resource editing supplies the
+uninstaller use the included Pardesco mark in seven sizes; `scripts/create-desktop-icon.cjs`
+rebuilds it from `polytope.svg`. Resource editing supplies the
 package version, product name, description and copyright. This configuration
 explicitly produces **unsigned** artifacts; signing and update qualification remain
 release work.

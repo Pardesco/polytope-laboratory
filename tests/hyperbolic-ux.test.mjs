@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { patchSettings, patchLimits, coverageText, residualRows } from '../ui/hyperbolic-controls.mjs';
+import { captionCoverage, patchSettings, patchLimits, coverageText, residualRows } from '../ui/hyperbolic-controls.mjs';
 import { NumericEntry } from '../ui/numeric-entry.mjs';
 
 for (const key of ['534', '435', '535', '353', 'small-cover'])
@@ -109,4 +109,13 @@ test('diagnostic point normalization correction has no fabricated pass/fail gate
   const rows = residualRows({ pointCorrection: 1e-10, pointCorrectionRelative: 1e-13, pointCorrectionScale: 1000 });
   assert.match(rows[0][1], /not enforced.*INFO/);
   assert.doesNotMatch(rows[0][1], /FAIL|PASS/);
+});
+
+test('caption is plain for a whole patch and falls back to the full report otherwise', () => {
+  const whole = { mode: 'radius', radius: 2, complete: true, stopReason: 'radiusComplete' };
+  assert.equal(captionCoverage(whole), 'A finite patch: every cell within 2 units of its center.');
+  assert.match(captionCoverage({ mode: 'complete-depth', complete: true, completedLayers: [0, 1] }), /first 2 layers/);
+  assert.equal(captionCoverage(whole, true), coverageText(whole, true));
+  const cut = { ...whole, complete: false, stopReason: 'timeLimit' };
+  assert.match(captionCoverage(cut), /time limit reached/);
 });
