@@ -4,9 +4,9 @@ A free, open-source desktop app for exploring and constructing 3D and 4D polytop
 
 **This is an early community preview, not yet a direct Stella4D competitor.** Stella4D is the reference for the long-term feature scope. The current priority is depth and correctness on the existing tools, checked against published sources.
 
-[Download the Windows x64 preview](https://github.com/Pardesco/polytope-laboratory/releases/download/v0.29.0/Polytope.Laboratory.0.29.0.preview.exe) | [Release notes](docs/RELEASE_0.29.0_PREVIEW.md) | [Report an issue](https://github.com/Pardesco/polytope-laboratory/issues)
+[Download the Windows x64 preview](https://github.com/Pardesco/polytope-laboratory/releases/download/v0.29.1/Polytope.Laboratory.0.29.1.preview.exe) | [Release notes](docs/RELEASE_0.29.1_PREVIEW.md) | [Report an issue](https://github.com/Pardesco/polytope-laboratory/issues)
 
-The current preview is **0.29.0**. Run the downloaded executable; a separate Python installation is not required. [Matching source ZIP](https://github.com/Pardesco/polytope-laboratory/releases/download/v0.29.0/Polytope.Laboratory.0.29.0.source.zip).
+The current preview is **0.29.1**. Run the downloaded executable; a separate Python installation is not required. [Matching source ZIP](https://github.com/Pardesco/polytope-laboratory/releases/download/v0.29.1/Polytope.Laboratory.0.29.1.source.zip).
 
 ## What it's for
 
@@ -21,9 +21,9 @@ How it differs from Stella4D: Stella4D is a mature, closed-source, paid program 
 
 **Why Electron:** the viewer is a WebGL (three.js) renderer and the geometry runs in a Python engine; Electron lets one codebase ship both offline with a bundled engine, at the cost of a larger download.
 
-## New in 0.29.0
+## New in 0.29.1
 
-Full notes: [0.29.0 release notes](docs/RELEASE_0.29.0_PREVIEW.md).
+Full notes: [0.29.1 release notes](docs/RELEASE_0.29.1_PREVIEW.md).
 
 - **Hyperbolic space:** the four compact regular honeycombs and a closed eight-dodecahedron space, in the Poincaré ball or Klein model, with a fly-through.
 - **Cross-sections** update while you drag, and **paper nets** of all 18 Platonic and Archimedean solids have no overlapping faces or tabs.
@@ -50,7 +50,7 @@ Click **Guide** or press **F1** for the bundled searchable help. For worked exam
 - **Paper models:** editable nets, folding previews, glue tabs, page layouts and SVG/PDF output.
 - **Projects and animation:** saved construction history, notes, labels, face images, keyframes and PNG/WebM export.
 
-Support depends on the model and operation. A tool being present does not mean it works on every convex, nonconvex, star or singular input. See the [0.29.0 release notes](docs/RELEASE_0.29.0_PREVIEW.md) for current limitations and the [technical feature notes](docs/RELEASE_0.26_DEVELOPMENT.md) for details.
+Support depends on the model and operation. A tool being present does not mean it works on every convex, nonconvex, star or singular input. See the [0.29.1 release notes](docs/RELEASE_0.29.1_PREVIEW.md) for current limitations and the [technical feature notes](docs/RELEASE_0.26_DEVELOPMENT.md) for details.
 
 ## Current limitations
 

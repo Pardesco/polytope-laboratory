@@ -242,6 +242,13 @@ test('installer and unchanged portable configurations pass the installed electro
   assert.equal(pkg.build.win.target, 'portable');
   assert.equal(pkg.build.win.signAndEditExecutable, false);
   assert.match(pkg.scripts.package, /--win portable --x64$/);
+  const engine = path.join(__dirname, '..', 'engine'),
+    preview = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'package-preview.cjs'), 'utf8');
+  for (const entry of fs.readdirSync(engine, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name === '__pycache__') continue;
+    assert.ok(pkg.scripts['engine:bundle'].includes(`engine/${entry.name};engine/${entry.name}`), entry.name);
+    assert.ok(preview.includes(`;engine/${entry.name}'`), entry.name);
+  }
   assert.equal(installer.win.target, 'nsis');
   assert.equal(installer.win.signAndEditExecutable, true);
   assert.equal(installer.win.signExecutable, false);

@@ -1,11 +1,16 @@
 ## Round 12 - December 24, 2026 (read first)
 
-- **0.29.0 released:** hyperbolic space, the Round 10 workflows, new icon. Notes: [RELEASE_0.29.0_PREVIEW.md](RELEASE_0.29.0_PREVIEW.md).
+- **0.29.1 released:** hyperbolic space, the Round 10 workflows, new icon. Notes: [RELEASE_0.29.1_PREVIEW.md](RELEASE_0.29.1_PREVIEW.md).
+- 0.29.0 was withdrawn before anyone downloaded it: the package left out `engine/hyperbolic_data`, so one space didn't
+  open. `package-preview.cjs` now fails on any missing engine data file, and `scripts/hyperbolic-smoke.cjs` opens all
+  five spaces. Run it on every package.
 - `ui/hyperbolic-tubes.mjs` draws edges as camera-facing tubes. Software WebGL falls back to one-pixel lines (`edges` option).
 - The cell120 mounted timeout is machine load, not a bug: the test takes 61 s on an idle machine.
 - Test runs: `polytope-orchestra/pooled_qa.py` runs every file in about 31 minutes. Run at most three browser tests at once;
   each one can use ten cores for software rendering.
 - Hidden windows draw once per second. A test that watches a one-second loop must force extra frames.
+- `section-workflow-smoke` failed once in three packaged 0.29.1 runs, at the wait for "Opened ...". The project had
+  reopened; the likely cause is that a later status replaced the message between two one-second checks.
 - Open: frame rate on slower GPUs; epoch-local cell ids; uniform hyperbolic builder; code signing.
 
 ## Rounds 9-11 - November 10-13, 2026 

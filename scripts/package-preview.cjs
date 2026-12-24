@@ -43,6 +43,8 @@ async function main() {
     ...data,
     '--add-data',
     path.join(root, 'engine/catalog_data') + ';engine/catalog_data',
+    '--add-data',
+    path.join(root, 'engine/hyperbolic_data') + ';engine/hyperbolic_data',
     '--copy-metadata',
     'numpy',
     '--copy-metadata',
@@ -57,6 +59,14 @@ async function main() {
     staging,
     path.join(root, 'engine/server.py'),
   ]);
+  const bundled = path.join(staging, 'engine/polytope-engine/_internal/engine');
+  for (const entry of await fs.readdir(path.join(root, 'engine'), { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile() || /\.pyc?$/.test(entry.name)) continue;
+    const file = path.relative(path.join(root, 'engine'), path.join(entry.parentPath, entry.name));
+    await fs.access(path.join(bundled, file)).catch(() => {
+      throw Error('The engine bundle is missing a data file: ' + file);
+    });
+  }
   const application = path.join(staging, 'desktop-app');
   await fs.mkdir(application, { recursive: true });
   for (const directory of ['desktop', 'dist', 'third_party_licenses'])

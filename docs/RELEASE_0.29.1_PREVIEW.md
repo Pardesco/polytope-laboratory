@@ -1,9 +1,9 @@
-# Polytope Laboratory 0.29.0 community preview
+# Polytope Laboratory 0.29.1 community preview
 
 A Windows preview that adds hyperbolic space and finishes the three main workflows: building from symmetry,
 cross-sections and paper nets.
 
-[Download for Windows x64](https://github.com/Pardesco/polytope-laboratory/releases/download/v0.29.0/Polytope.Laboratory.0.29.0.preview.exe) | [Matching GPLv3 source ZIP](https://github.com/Pardesco/polytope-laboratory/releases/download/v0.29.0/Polytope.Laboratory.0.29.0.source.zip) | [Report a problem](https://github.com/Pardesco/polytope-laboratory/issues)
+[Download for Windows x64](https://github.com/Pardesco/polytope-laboratory/releases/download/v0.29.1/Polytope.Laboratory.0.29.1.preview.exe) | [Matching GPLv3 source ZIP](https://github.com/Pardesco/polytope-laboratory/releases/download/v0.29.1/Polytope.Laboratory.0.29.1.source.zip) | [Report a problem](https://github.com/Pardesco/polytope-laboratory/issues)
 
 Run the executable directly. Python and the mathematical libraries are bundled; the app works offline.
 
@@ -42,8 +42,9 @@ Run the executable directly. Python and the mathematical libraries are bundled; 
 ## What's checked
 
 - Automated tests: 3,736 Node tests and 8,747 Python tests, plus 17 end-to-end workflow runs on this release's source.
-- The packaged app passed a hidden launch check and nine packaged workflow runs: element content, the regular 4D
-  catalog, sections, nets and printing, tours, core constructions with Save/Open, morphs, exports and intrinsic feedback.
+- The packaged app passed a hidden launch check and ten packaged workflow runs: hyperbolic spaces, element content, the
+  regular 4D catalog, sections, nets and printing, tours, core constructions with Save/Open, morphs, exports and
+  intrinsic feedback.
 - The portable .exe passed a launch-and-use check with no development Python available.
 - Flying through hyperbolic space held about 177 frames per second at 1600 × 1000 on an NVIDIA RTX 5070 Ti. Slower
   graphics cards haven't been measured.
